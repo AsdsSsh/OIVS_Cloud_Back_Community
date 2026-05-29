@@ -1,0 +1,61 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.kotlin
+
+### MQTT FilePersistence ###
+# 运行时生成的 MQTT 持久化目录（进程锁 .lck + 在途消息 .msg），不纳入版本管理
+mqtt-persistence/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+/docs/database-design.md
+/docs/database-design.docx
+/docs/microservice-design.docx
+/docs/microservice-design.md
+/docs/test-report.docx
+/docs/test-report.md
+
+### Secrets & Credentials ###
+*.pem
+*.key
+*.cert
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.truststore
+.env
+.env.*
+**/credentials.json
+**/service-account.json
+network-gateway-go/config.yaml

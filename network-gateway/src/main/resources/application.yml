@@ -1,0 +1,57 @@
+server:
+  port: 8080
+  address: 0.0.0.0
+
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:12}   # network-gateway 业务 DB（gateway:login:token:*  gateway:route:* 等）
+      connect-timeout: 5s
+      timeout: 5s
+      password: ${REDIS_PASSWORD:}
+      jedis:
+        # 连接池配置
+        pool:
+          min-idle: 0
+          max-idle: 8
+          max-active: 8
+          # 最大超时时间 不会超时
+          max-wait: -1ms
+          enabled: true
+  application:
+    name: network-gateway
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+
+# JWT 配置（必须与 user-auth 保持一致）
+auth:
+  jwt:
+    secret: ${JWT_SECRET:}
+    issuer: "user-auth"
+
+# Redis Stream 配置
+redis:
+  stream:
+    database: 10
+
+# 网关鉴权白名单
+gateway:
+  auth:
+    white-list:
+      - /auth/admin/login
+      - /auth/admin/register
+      - /auth/tenant/login
+      - /auth/tenant/register
+      - /network-gateway/health
+      - /*/v3/api-docs/**
+      - /swagger-ui/**
+      - /doc.html/**
+      - /actuator/**
+      - /terminal/**
+      - /hd/**
+      - /ce/**
+

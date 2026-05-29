@@ -1,0 +1,6 @@
+/gateway
+/gateway.exe
+/dist/
+*.log
+.idea/
+.vscode/

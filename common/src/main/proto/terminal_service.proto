@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.ovis.cloud.grpc.terminal";
+option java_outer_classname = "TerminalServiceProto";
+
+// ==================== 终端注册 ====================
+
+// 终端注册请求
+message TerminalRegisterRequest {
+  string mac_address = 1;
+  string serial_number = 2;
+  string hardware_version = 3;
+  string software_version = 4;
+  string device_type = 5;
+  string model = 6;
+  string tenant_id = 7;
+}
+
+// MQTT Topic 配置
+message MqttTopicsProto {
+  string down = 1;
+  string heartbeat = 2;
+  string state = 3;
+}
+
+// MQTT 配置
+message MqttConfigProto {
+  string broker = 1;
+  string username = 2;
+  string password = 3;
+  MqttTopicsProto topics = 4;
+}
+
+// 管理 WebSocket 配置
+message ManagementConfigProto {
+  string url = 1;
+  string path = 2;
+}
+
+// 控制 WebSocket 配置
+message ControlConfigProto {
+  string url = 1;
+  string path = 2;
+}
+
+// 终端注册响应
+message TerminalRegisterResponse {
+  bool success = 1;
+  string message = 2;
+  string terminal_id = 3;
+  string tenant_id = 4;
+  string token = 5;
+  MqttConfigProto mqtt = 6;
+  ManagementConfigProto management = 7;
+  ControlConfigProto control = 8;
+  string device_list_api = 9;
+  int32 heartbeat_interval = 10;
+  int32 state_report_interval = 11;
+  int64 server_time = 12;
+}
+
+// 终端注册 gRPC 服务
+service TerminalService {
+  // 注册手持终端
+  rpc RegisterTerminal (TerminalRegisterRequest) returns (TerminalRegisterResponse);
+}
+

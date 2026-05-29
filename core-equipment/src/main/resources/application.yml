@@ -1,0 +1,57 @@
+server:
+  port: 8081
+  address: 0.0.0.0
+
+spring:
+  application:
+    name: core-equipment
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:11}   # core-equipment 业务 DB（device:online:*  device:cameras:*）
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 5s
+      timeout: 5s
+      jedis:
+        pool:
+          min-idle: 0
+          max-idle: 8
+          max-active: 8
+          max-wait: -1ms
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ovis_cloud}
+    username: ${DB_USERNAME:ovis_cloud}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+
+mybatis:
+  configuration:
+    cache-enabled: true
+    use-generated-keys: false
+    default-executor-type: REUSE
+    use-actual-param-name: true
+    map-underscore-to-camel-case: true
+
+# gRPC 客户端配置
+grpc:
+  client:
+    user-auth-service:
+      address: static://BasicService:9091
+      #address: static://localhost:9091
+
+      negotiation-type: plaintext
+
+# Redis Streams 配置（Stream 消息总线统一使用 db 10，所有服务共用；本服务业务数据在 db 11）
+redis:
+  stream:
+    enabled: true
+    database: 10
+    consumer-name: consumer-1
+
+# JWT 配置（与签发方 user-auth 保持一致，用于验签）
+auth:
+  jwt:
+    secret: ${JWT_SECRET:}
+    issuer: "user-auth"
+    expiration-seconds: 0

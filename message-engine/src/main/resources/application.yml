@@ -1,0 +1,61 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: message-engine
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:15}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 5s
+      timeout: 5s
+      jedis:
+        pool:
+          min-idle: 0
+          max-idle: 8
+          max-active: 8
+          max-wait: -1ms
+#  kafka:
+#    bootstrap-servers: ${KAFKA_HOST:localhost}:9092
+#    admin:
+#      fail-fast: true
+#    producer:
+#      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+#      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+#    consumer:
+#      group-id: message-engine-group
+#      auto-offset-reset: earliest
+#      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+#      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+#      properties:
+#        metadata.max.age.ms: 10000
+#    listener:
+#      missing-topics-fatal: false
+
+# Redis Stream 配置
+redis:
+  stream:
+    database: 10
+
+# MQTT Broker 配置
+mqtt:
+  broker:
+    url: tcp://${MQTT_HOST:localhost}:${MQTT_PORT:1884}
+    client-id: message_engine
+    username: ${MQTT_USERNAME:}
+    password: ${MQTT_PASSWORD:}
+    default-qos: 1
+    keep-alive-interval: 60
+    connection-timeout: 30
+    persistence-dir: ./mqtt-persistence
+    # 设备指令下发的 topic 前缀，实际 topic = prefix/{deviceId}/command
+    topic-prefix: device
+
+auth:
+  jwt:
+    secret: ${JWT_SECRET:}
+    issuer: "user-auth"
+    expiration-seconds: 0

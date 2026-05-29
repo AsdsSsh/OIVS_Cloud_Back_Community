@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.ovis.cloud.grpc.user";
+option java_outer_classname = "UserServiceProto";
+
+// 根据ID查询用户 - 请求消息
+message GetUserByIdRequest {
+  string user_id = 1;
+}
+
+// 用户信息 - 响应消息
+message UserInfoResponse {
+  bool success = 1;
+  string message = 2;
+  string id = 3;
+  string user_name = 4;
+  string real_name = 5;
+  string email = 6;
+  string phone = 7;
+  string tenant_id = 8;
+  string schema_name = 9;
+  string payment_status = 10;
+  string user_type = 11;
+}
+
+message UserIdListResponse {
+  repeated string user_ids = 1;
+}
+
+
+message GetUserIdByIdRequest {
+  string user_id = 1;
+}
+
+// 用户查询 gRPC 服务
+service UserService {
+  // 根据ID查询用户
+  rpc GetUserById (GetUserByIdRequest) returns (UserInfoResponse);
+
+  // 根据ID查询其子账号ID
+  rpc GetUserIdById (GetUserIdByIdRequest) returns (UserIdListResponse);
+}
+
+

@@ -1,0 +1,63 @@
+server:
+  port: 8087
+  address: 0.0.0.0
+
+spring:
+  application:
+    name: path-planning
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:12}   # path-planning 业务 DB
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 5s
+      timeout: 5s
+      jedis:
+        pool:
+          min-idle: 0
+          max-idle: 8
+          max-active: 8
+          max-wait: -1ms
+    mongodb:
+      host: ${MONGODB_HOST:localhost}
+      port: ${MONGODB_PORT:27017}
+      database: ${MONGODB_DATABASE:oivs_data}
+      username: ${MONGODB_USERNAME:}
+      password: ${MONGODB_PASSWORD:}
+      auto-index-creation: false       # 关闭自动创建 @Indexed 索引 ,不要打开，会报错
+      tls: false
+      authentication-database: admin # 认证数据库
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ovis_cloud}
+    username: ${DB_USERNAME:ovis_cloud}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+
+
+mybatis:
+  configuration:
+    cache-enabled: true
+    use-generated-keys: false
+    default-executor-type: REUSE
+    use-actual-param-name: true
+    map-underscore-to-camel-case: true
+
+# 接口文档（Knife4j / SpringDoc）
+springdoc:
+  api-docs:
+    path: /v3/api-docs          # OpenAPI JSON 原始数据
+  swagger-ui:
+    path: /swagger-ui.html      # Swagger UI 页面
+knife4j:
+  enable: true                  # 开启 Knife4j 增强 UI（访问 /doc.html）
+  setting:
+    language: zh_cn
+
+# JWT 配置（与签发方 user-auth 保持一致，用于验签）
+auth:
+  jwt:
+    secret: ${JWT_SECRET:}
+    issuer: "user-auth"
+    expiration-seconds: 0
+

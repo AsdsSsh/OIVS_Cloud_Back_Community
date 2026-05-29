@@ -1,0 +1,82 @@
+# network-gateway-go 运行配置
+# 与 network-gateway/src/main/resources/application.yml 对齐
+server:
+  # 灰度并行期：Go 网关使用独立端口，与 Java 网关 8080 隔离
+  address: "0.0.0.0:8090"
+  read_timeout: "30s"
+  write_timeout: "30s"
+  idle_timeout: "120s"
+
+auth:
+  jwt:
+    # 与 user-auth / Java 网关共享同一密钥（Base64 编码）
+    secret: ${JWT_SECRET:}
+    issuer: "user-auth"
+
+redis:
+  addr: "${REDIS_HOST:localhost}:${REDIS_PORT:6379}"
+  password: "${REDIS_PASSWORD:}"
+  # 与 Java 网关一致：业务库 DB 12（gateway:login:token:* 等）
+  db: 12
+  dial_timeout: "5s"
+  read_timeout: "5s"
+  write_timeout: "5s"
+  pool_size: 8
+  min_idle_conns: 0
+  # 登录态 TTL（秒），24h
+  login_ttl_seconds: 86400
+  login_key_prefix: "gateway:login:token"
+
+cors:
+  allow_origin_patterns: ["*"]
+  allow_credentials: true
+  max_age_seconds: 3600
+
+# 路由表：按声明顺序匹配，前缀模式 /xxx/** 对应 prefix=/xxx/
+routes:
+  - id: basic_service_route
+    prefix: "/auth/"
+    upstream: "http://BasicService:8082"
+  - id: message_engine_dispatch_route
+    prefix: "/dispatch/"
+    upstream: "http://MessageEngine:8083"
+    request_headers:
+      X-Request-Source: "gateway"
+  - id: message_engine_data_route
+    prefix: "/data/"
+    upstream: "http://MessageEngine:8083"
+    request_headers:
+      X-Request-Source: "gateway"
+  - id: equipment_service
+    prefix: "/equipment/"
+    upstream: "http://CoreE:8081"
+  - id: handheld-terminal
+    prefix: "/terminal/"
+    upstream: "http://Handheld:8086"
+  - id: handheld-terminal-websocket
+    prefix: "/hd/"
+    upstream: "ws://Handheld:8086"
+    websocket: true
+  - id: core-equipment-websocket
+    prefix: "/ce/"
+    upstream: "ws://CoreE:8081"
+    websocket: true
+  - id: path_planning_route
+    prefix: "/path-planning/"
+    upstream: "http://PathPlanning:8087"
+
+gateway:
+  auth:
+    white_list:
+      - "/auth/admin/login"
+      - "/auth/admin/register"
+      - "/auth/tenant/login"
+      - "/auth/tenant/register"
+      - "/network-gateway/health"
+      - "/*/v3/api-docs/**"
+      - "/swagger-ui/**"
+      - "/doc.html/**"
+      - "/actuator/**"
+      - "/terminal/**"
+      - "/hd/**"
+      - "/ce/**"

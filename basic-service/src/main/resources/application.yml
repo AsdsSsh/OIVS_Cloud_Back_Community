@@ -1,0 +1,65 @@
+server:
+  port: 8082
+  address: 0.0.0.0
+
+spring:
+  application:
+    name: user-auth
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB       # 单文件最大 50 MB
+      max-request-size: 200MB   # 单次请求最大 200 MB（批量上传）
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:13}   # user-auth 业务 DB（预留，当前无业务 Key 写入 Redis）
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 5s
+      timeout: 5s
+      jedis:
+        pool:
+          min-idle: 0
+          max-idle: 8
+          max-active: 8
+          max-wait: -1ms
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ovis_cloud}
+    username: ${DB_USERNAME:ovis_cloud}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+mybatis:
+  configuration:
+    cache-enabled: true
+    use-generated-keys: false
+    default-executor-type: REUSE
+    use-actual-param-name: true
+    map-underscore-to-camel-case: true
+auth:
+  jwt:
+    secret: ${JWT_SECRET:}
+    # 一天时间 ，后续希望可以提供一个可以记住7天的功能
+    expiration-seconds: 604800
+    issuer: "user-auth"
+
+# gRPC 服务端配置
+grpc:
+  server:
+    port: 9091
+    address: 0.0.0.0
+
+# Redis Stream 配置
+redis:
+  stream:
+    database: 10
+
+
+cos:
+  # 腾讯云cos配置
+  baseUrl: ${COS_BASE_URL:}
+  secretId: ${COS_SECRET_ID:}
+  secretKey: ${COS_SECRET_KEY:}
+  bucketName: ${COS_BUCKET_NAME:}
+  region-name: ${COS_REGION:ap-beijing}
+  folder-prefix: /oivs
